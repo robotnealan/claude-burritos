@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+command -v jq >/dev/null || { echo "ERROR: jq is required but not installed."; exit 1; }
+
 DEST="$HOME/.claude"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -16,6 +18,11 @@ cp "$SCRIPT_DIR/commands/burritos.md" "$DEST/commands/burritos.md"
 
 SETTINGS="$DEST/settings.json"
 if [ -f "$SETTINGS" ]; then
+  if ! jq . "$SETTINGS" >/dev/null 2>&1; then
+    echo ""
+    echo "ERROR: $SETTINGS is not valid JSON. Please fix it manually and re-run."
+    exit 1
+  fi
   if jq -e '.status_line' "$SETTINGS" >/dev/null 2>&1; then
     echo ""
     echo "settings.json already has a status_line entry."
@@ -26,7 +33,7 @@ if [ -f "$SETTINGS" ]; then
     echo "Added status_line to settings.json"
   fi
 else
-  echo '{"status_line": {"command": "'"$DEST/statusline.sh"'"}}' | jq . > "$SETTINGS"
+  printf '{"status_line": {"command": "%s"}}\n' "$DEST/statusline.sh" > "$SETTINGS"
   echo "Created settings.json with status_line"
 fi
 

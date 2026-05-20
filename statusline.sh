@@ -13,14 +13,13 @@ wh="0"
 ml="0"
 
 if [ -n "$transcript" ] && [ -f "$transcript" ]; then
-  used=$(tail -r "$transcript" 2>/dev/null | jq -r '
-    select(.message.usage) |
-    .message.usage |
+  used=$(jq -rs '
+    last(.[].message? | select(.usage) | .usage |
     ((.input_tokens // 0) +
      (.cache_creation_input_tokens // 0) +
      (.cache_read_input_tokens // 0) +
-     (.output_tokens // 0))
-  ' 2>/dev/null | head -n 1)
+     (.output_tokens // 0)))
+  ' "$transcript" 2>/dev/null)
 
   # Cumulative energy estimate (all turns):
   #   output 0.003 Wh/tok, input 0.0003 Wh/tok, cache-read 0.00005 Wh/tok
@@ -70,6 +69,9 @@ if [ "${#ENERGY_ITEMS[@]}" -gt 0 ] && [ -n "$transcript" ]; then
   IFS='|' read -r energy_emoji energy_div energy_name <<< "${ENERGY_ITEMS[$eidx]}"
   IFS='|' read -r volume_emoji volume_div volume_name <<< "${VOLUME_ITEMS[$vidx]}"
 fi
+
+[ "$energy_div" -gt 0 ] 2>/dev/null || energy_div=314
+[ "$volume_div" -gt 0 ] 2>/dev/null || volume_div=946
 
 energy_count=$(awk -v w="$wh" -v d="$energy_div" 'BEGIN{ printf "%.2f", w / d }')
 volume_count=$(awk -v m="$ml" -v d="$volume_div" 'BEGIN{ printf "%.2f", m / d }')

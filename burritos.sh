@@ -25,6 +25,9 @@ if [ "${#ENERGY_ITEMS[@]}" -gt 0 ]; then
   IFS='|' read -r volume_emoji volume_div volume_name <<< "${VOLUME_ITEMS[$vidx]}"
 fi
 
+[ "$energy_div" -gt 0 ] 2>/dev/null || energy_div=314
+[ "$volume_div" -gt 0 ] 2>/dev/null || volume_div=946
+
 jq -r \
   --argjson energy_div "$energy_div" \
   --argjson volume_div "$volume_div" \
@@ -32,16 +35,16 @@ jq -r \
   --arg energy_name "$energy_name" \
   --arg volume_emoji "$volume_emoji" \
   --arg volume_name "$volume_name" '
-  .totalSessions as $sessions |
-  .totalMessages as $msgs |
-  .firstSessionDate as $first |
-  .lastComputedDate as $last |
-  .modelUsage | to_entries |
+  (.totalSessions // 0) as $sessions |
+  (.totalMessages // 0) as $msgs |
+  (.firstSessionDate // "unknown") as $first |
+  (.lastComputedDate // "unknown") as $last |
+  (.modelUsage // {}) | to_entries |
   map(.value |
     ((.outputTokens // 0) * 0.003) +
     (((.inputTokens // 0) + (.cacheCreationInputTokens // 0)) * 0.0003) +
     ((.cacheReadInputTokens // 0) * 0.00005)
-  ) | add as $wh |
+  ) | (add // 0) as $wh |
   ($wh * 10) as $ml |
   ($wh / $energy_div) as $energy_count |
   ($ml / $volume_div) as $volume_count |
