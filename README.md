@@ -18,11 +18,13 @@ Restart Claude Code. Your status line now shows junk food equivalents.
 
 ## What You Get
 
-**Status line** — shows per-session energy and water usage as junk food equivalents. Rotates to a new random pairing each session (deterministic within a session).
+**Status line** — shows git branch, project name, context window size (color-coded), and per-session energy and water usage as junk food equivalents. Rotates to a new random pairing each session (deterministic within a session).
 
 ```
 main @ myproject · ctx 12.5k · 🎠0.03 Disneyland Churros 🩷0.14 Starbucks Pink Drinks
 ```
+
+Context colors: gray (< 50k tokens), green (< 100k), orange (< 200k), red (200k+).
 
 **`/burritos` command** — shows lifetime stats across all sessions. Picks a fresh random pairing each time.
 
