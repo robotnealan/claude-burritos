@@ -2,7 +2,7 @@
 
 Junk food energy and water equivalents for your Claude Code status line.
 
-Every Claude Code session uses energy (compute) and water (cooling). This script converts those into something you can feel — like 0.42 Costco Pizza Slices of energy and 1.7 Capri Suns of water. A different random pairing every session.
+Everyone talks about how AI uses energy and water, and I decided to surface those in my Claude Code sessions. Unfortunately I only understand freedom units, so this script converts those into something you can feel — like 0.42 Costco Pizza Slices of energy and 1.7 Capri Suns of water. A different random pairing every session.
 
 ![status line example](https://img.shields.io/badge/ctx%2012.5k-🎠0.03%20Disneyland%20Churros%20🩷0.14%20Starbucks%20Pink%20Drinks-blue)
 
